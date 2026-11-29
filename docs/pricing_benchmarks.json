@@ -1,0 +1,320 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "updated_at": "2026-11-28",
+    "fx_reference_rub_per_usd": 95,
+    "platforms_benchmarked": {
+      "ru_market_rub": [
+        "Kwork.ru",
+        "Avito Услуги",
+        "FreelanceJob.ru",
+        "Pchel.net"
+      ],
+      "global_crypto_market_usd": [
+        "LaborX.com",
+        "EasyStaff Connect"
+      ]
+    },
+    "payout_rails": [
+      "Russian MIR card / SBP (RUB, Самозанятый / НПД)",
+      "Web3 Crypto Wallet (USDT / USDC / ETH / BNB)",
+      "Solar Staff (direct foreign client payment gateway only)"
+    ]
+  },
+  "golden_rule": {
+    "policy": "CLIENT_BUDGET_PRIORITY",
+    "non_negotiable": true,
+    "summary": "If a client's stated budget is higher than our minimum/listed price, ALWAYS quote and take the client's stated budget. NEVER undercut down to our minimum baseline.",
+    "minimum_usage": "Use min_rub and min_usd strictly as a floor when no budget is stated by the client, or to filter/penalize severely underpaid leads in the scoring pipeline."
+  },
+  "categories": {
+    "bots": {
+      "label": "Telegram & Discord Bots",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "500–30000 RUB (basic menu 500–1500, business/CRM/sheets 2500–6000, shop+payments 10000–30000)",
+          "avito": "1500–35000 RUB (simple FAQ 1500–3000, booking/leads 3500–18000, e-commerce 15000–35000)",
+          "freelancejob_pchel": "3000–40000 RUB (custom aiogram/discord.py bots)"
+        },
+        "global_usd": {
+          "laborx": "30–300 USD/USDT (basic alert/menu bot 30–60, API/DB bot 80–200, trading/Web3 bot 200–1000+)",
+          "easystaff": "50–400 USD (custom business bots)"
+        }
+      },
+      "min_rub": 3000,
+      "min_usd": 40,
+      "tiers": {
+        "economy": {
+          "price_rub": 3000,
+          "price_usd": 40,
+          "turnaround_days": "1-2",
+          "scope": "Basic Telegram (aiogram) or Discord (discord.py) bot: start/menu navigation, FAQ, lead-capture form, admin notifications, deployment instructions."
+        },
+        "standard": {
+          "price_rub": 9000,
+          "price_usd": 110,
+          "turnaround_days": "3-5",
+          "scope": "Multi-step scenario bot with SQLite/PostgreSQL database, Google Sheets or REST API integration, user roles, broadcast panel, Docker setup."
+        },
+        "business": {
+          "price_rub": 22000,
+          "price_usd": 260,
+          "turnaround_days": "5-10",
+          "scope": "Turnkey e-commerce/SaaS bot with catalog, cart, YooKassa/SBP/Crypto payments, CRM webhook sync, admin dashboard, and VPS deployment."
+        }
+      }
+    },
+    "tma": {
+      "label": "Telegram Mini Apps (TMA / Web Apps) & Bot Admin Panels",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "3500–60000+ RUB (template catalog/form 3500–10000, custom turnkey TMA 20000–60000+)",
+          "avito": "15000–65000 RUB (interactive WebApp with cabinet/catalog)",
+          "freelancejob_pchel": "15000–80000 RUB (React/FastAPI TMA & bot admin panels)"
+        },
+        "global_usd": {
+          "laborx": "100–2000+ USD/USDT (simple TMA 100–250, full-stack/Web3 TMA 350–1500+)",
+          "easystaff": "150–1200 USD (custom WebApp + backend)"
+        }
+      },
+      "min_rub": 8000,
+      "min_usd": 100,
+      "tiers": {
+        "economy": {
+          "price_rub": 8000,
+          "price_usd": 100,
+          "turnaround_days": "2-4",
+          "scope": "Clean responsive Telegram Mini App (HTML/CSS/JS or React) for order form, catalog, or simple bot admin panel with Telegram WebApp initData auth."
+        },
+        "standard": {
+          "price_rub": 20000,
+          "price_usd": 240,
+          "turnaround_days": "5-8",
+          "scope": "Full-stack TMA (React + FastAPI + PostgreSQL/SQLite) with user cabinet, interactive catalog/booking, bot notifications, and admin panel."
+        },
+        "business": {
+          "price_rub": 45000,
+          "price_usd": 520,
+          "turnaround_days": "10-18",
+          "scope": "Production TMA storefront/platform with YooKassa/SBP/Crypto/TON payments, CRM integration, analytics dashboard, Docker + Nginx + SSL deploy."
+        }
+      }
+    },
+    "ai_llm": {
+      "label": "AI / LLM Integrations, RAG & Business Agents",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "4000–40000+ RUB (RAG consultant on docs 4000–15000, multi-tool AI agent 15000–40000+)",
+          "avito": "8000–45000 RUB (ChatGPT/Gemini/Claude support & sales bots)",
+          "freelancejob_pchel": "8000–50000 RUB (LLM API pipelines & RAG bots)"
+        },
+        "global_usd": {
+          "laborx": "100–500+ USD/USDT (OpenAI/Claude/Gemini API integration & AI bots)",
+          "easystaff": "120–600 USD (custom RAG assistants & prompt-to-API workflows)"
+        }
+      },
+      "min_rub": 6000,
+      "min_usd": 75,
+      "tiers": {
+        "economy": {
+          "price_rub": 6000,
+          "price_usd": 75,
+          "turnaround_days": "2-3",
+          "scope": "Single-purpose LLM integration (OpenAI/Gemini/Claude API) inside Telegram bot or Python backend with structured prompts and conversation memory."
+        },
+        "standard": {
+          "price_rub": 15000,
+          "price_usd": 180,
+          "turnaround_days": "4-7",
+          "scope": "RAG knowledge-base assistant over client PDFs/Docs/website with vector DB, hallucination guardrails, and escalation to human manager."
+        },
+        "business": {
+          "price_rub": 32000,
+          "price_usd": 380,
+          "turnaround_days": "7-14",
+          "scope": "Multi-tool AI sales/support agent with voice/file parsing, CRM lead qualification (AmoCRM/Bitrix24), Google Sheets logging, and VPS deploy."
+        }
+      }
+    },
+    "parsers": {
+      "label": "Web Parsers, Scrapers & Marketplace Price/Stock Monitors",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "1500–15000 RUB (simple HTML/CSV script 1500–5000, anti-bot/monitoring bot 5000–15000)",
+          "avito": "1500–15000 RUB (catalog/price export 1500–3000, JS/auth/protected sites 5000–15000)",
+          "freelancejob_pchel": "2500–25000 RUB (custom Scrapy/Playwright scrapers)"
+        },
+        "global_usd": {
+          "laborx": "20–150 USD/USDT (basic Python scraper 20–50, dynamic/scheduled monitor 60–150+)",
+          "easystaff": "40–250 USD (recurring data extraction pipelines)"
+        }
+      },
+      "min_rub": 2500,
+      "min_usd": 35,
+      "tiers": {
+        "economy": {
+          "price_rub": 2500,
+          "price_usd": 35,
+          "turnaround_days": "1-2",
+          "scope": "One-off or reusable Python parser (httpx/BeautifulSoup/Scrapy) for a static/API site with clean CSV/Excel/JSON export."
+        },
+        "standard": {
+          "price_rub": 6500,
+          "price_usd": 80,
+          "turnaround_days": "2-4",
+          "scope": "Dynamic JS/auth scraper (Playwright/Selenium) with pagination, proxy/retry support, deduplication, and Google Sheets or DB export."
+        },
+        "business": {
+          "price_rub": 15000,
+          "price_usd": 180,
+          "turnaround_days": "4-7",
+          "scope": "24/7 scheduled price/stock/lead monitor (multiple sources) with Telegram alerts, PostgreSQL storage, error alerts, and Docker/cron deploy."
+        }
+      }
+    },
+    "integrations": {
+      "label": "API, CRM (AmoCRM/Bitrix24), Google Sheets/Excel, Notion & Payment Gateways",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "1000–30000 RUB (Sheets/form 500–1500, CRM/YooKassa API 3000–8000, complex CRM tunnels 10000–30000)",
+          "avito": "2000–25000 RUB (CRM/webhook/payment integrations)",
+          "freelancejob_pchel": "3000–30000 RUB (custom REST API & payment gateway bridges)"
+        },
+        "global_usd": {
+          "laborx": "40–250 USD/USDT (REST API/webhook/crypto payment integration)",
+          "easystaff": "60–350 USD (CRM, Notion, Airtable, Sheets sync)"
+        }
+      },
+      "min_rub": 3000,
+      "min_usd": 40,
+      "tiers": {
+        "economy": {
+          "price_rub": 3000,
+          "price_usd": 40,
+          "turnaround_days": "1-2",
+          "scope": "Single webhook/API bridge: site/bot form to Google Sheets, Notion, Airtable, or Telegram channel with error logging."
+        },
+        "standard": {
+          "price_rub": 7500,
+          "price_usd": 90,
+          "turnaround_days": "2-4",
+          "scope": "Custom REST API / payment gateway integration (YooKassa, SBP, or Crypto) OR two-way AmoCRM/Bitrix24 lead & status sync."
+        },
+        "business": {
+          "price_rub": 18000,
+          "price_usd": 220,
+          "turnaround_days": "5-8",
+          "scope": "Multi-system backend integration hub (FastAPI/PostgreSQL/Redis) syncing CRM, payments, Telegram notifications, and automated Excel/Sheets reports."
+        }
+      }
+    },
+    "automation": {
+      "label": "Workflow & Browser Automation (n8n, Make, Playwright, Selenium, Auto-posters)",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "1500–25000 RUB (basic n8n/Make scenario 1500–4000, multi-branch workflow 8000–25000)",
+          "avito": "1500–25000 RUB (Python automation 1500–3000, n8n business chains 10000–25000)",
+          "freelancejob_pchel": "3000–30000 RUB (browser bots & n8n self-hosted workflows)"
+        },
+        "global_usd": {
+          "laborx": "30–300 USD/USDT (Python/Playwright browser automation & n8n workflows)",
+          "easystaff": "50–400 USD (Make/n8n business automation with custom code nodes)"
+        }
+      },
+      "min_rub": 3000,
+      "min_usd": 40,
+      "tiers": {
+        "economy": {
+          "price_rub": 3000,
+          "price_usd": 40,
+          "turnaround_days": "1-2",
+          "scope": "Single n8n/Make scenario or Python/Playwright script automating a repetitive task (auto-posting, report generation, file processing)."
+        },
+        "standard": {
+          "price_rub": 9000,
+          "price_usd": 110,
+          "turnaround_days": "3-5",
+          "scope": "Multi-step n8n/Make workflow with custom Python/JS code nodes, API/LLM calls, error handling, and Telegram status alerts."
+        },
+        "business": {
+          "price_rub": 20000,
+          "price_usd": 240,
+          "turnaround_days": "5-10",
+          "scope": "Self-hosted n8n on client VPS (Docker + SSL) + full suite of interconnected CRM, AI, scraping, and auto-reporting workflows."
+        }
+      }
+    },
+    "web_mvp_fixes": {
+      "label": "Websites, Landing Pages, Simple Web Apps/MVPs & Quick Bug/Script Fixes",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "1000–25000 RUB (quick bug fix 500–2500, landing page 3000–20000)",
+          "avito": "3000–50000 RUB (template landing 3000–5000, custom landing+bot 15000–50000)",
+          "freelancejob_pchel": "2000–45000 RUB (script repairs, FastAPI/Flask/React MVPs)"
+        },
+        "global_usd": {
+          "laborx": "25–400 USD/USDT (quick bug/script fix 25–60, landing/MVP 100–400+)",
+          "easystaff": "40–500 USD (web MVP & backend fixes)"
+        }
+      },
+      "min_rub": 2000,
+      "min_usd": 30,
+      "tiers": {
+        "economy": {
+          "price_rub": 2000,
+          "price_usd": 30,
+          "turnaround_days": "1",
+          "scope": "Quick bug fix, broken Python/C++/JS script repair, API endpoint patch, or minor frontend/layout fix with root-cause summary."
+        },
+        "standard": {
+          "price_rub": 8000,
+          "price_usd": 100,
+          "turnaround_days": "3-5",
+          "scope": "Responsive turnkey landing page (HTML/CSS/JS or React) with lead form routed to Telegram/CRM, basic SEO, and deployment."
+        },
+        "business": {
+          "price_rub": 25000,
+          "price_usd": 300,
+          "turnaround_days": "7-14",
+          "scope": "Custom web app / SaaS MVP (FastAPI/Flask + React + PostgreSQL) with authentication, REST API, admin panel, and Docker deployment."
+        }
+      }
+    },
+    "devops_deploy": {
+      "label": "VPS/Linux Deployment, Dockerization, Domains, SSL & Cron Jobs",
+      "observed_market_ranges": {
+        "ru_rub": {
+          "kwork": "1000–10000 RUB (VPS base setup 1000–2000, Docker+Nginx+SSL 2000–6000, CI/CD 5000–10000)",
+          "avito": "1500–6000 RUB (bot/site VPS migration & Docker Compose packaging)",
+          "freelancejob_pchel": "2000–12000 RUB (Linux server hardening, Docker, reverse proxy)"
+        },
+        "global_usd": {
+          "laborx": "25–150 USD/USDT (VPS deploy, Docker Compose, Nginx/SSL setup)",
+          "easystaff": "35–200 USD (production Linux/Docker server deployment)"
+        }
+      },
+      "min_rub": 2000,
+      "min_usd": 30,
+      "tiers": {
+        "economy": {
+          "price_rub": 2000,
+          "price_usd": 30,
+          "turnaround_days": "1",
+          "scope": "Deploy a Telegram bot, scraper, or static site to Linux VPS with systemd/cron auto-restart, firewall (UFW), and basic SSH hardening."
+        },
+        "standard": {
+          "price_rub": 4500,
+          "price_usd": 55,
+          "turnaround_days": "1-2",
+          "scope": "Dockerize app (Dockerfile + docker-compose.yml with DB/Redis), configure Nginx reverse proxy, domain DNS, and automated Let's Encrypt SSL."
+        },
+        "business": {
+          "price_rub": 10000,
+          "price_usd": 120,
+          "turnaround_days": "2-4",
+          "scope": "Multi-service VPS stack (backend + DB + n8n/bots), automated backups, log rotation, basic CI/CD (GitHub Actions), and uptime alerts to Telegram."
+        }
+      }
+    }
+  }
+}

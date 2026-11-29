@@ -1,0 +1,6 @@
+httpx>=0.27.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+python-dotenv>=1.0.0
+# Optional: uncomment only if TELEGRAM_API_ID and TELEGRAM_API_HASH are configured
+# telethon>=1.36.0
