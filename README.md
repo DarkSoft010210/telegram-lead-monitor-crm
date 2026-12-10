@@ -19,7 +19,7 @@ flowchart LR
 ```
 
 ## Key Engineering Highlights
-- **Anti-Ban Multi-Source Collectors (`scripts/collectors/`):** Scrapes public `t.me/s/` web previews with randomized polite jitter, RSS feeds, embedded JSON exchanges, and verifies live SPA pages to filter out deleted 404 listings automatically.
+- **Multi-Source Collectors (`scripts/collectors/`):** Scrapes public `t.me/s/` web previews with randomized polite jitter, RSS feeds, embedded JSON exchanges, and verifies live SPA pages to filter out deleted 404 listings automatically.
 - **Dual SHA-256 Deduplication (`scripts/storage.py`):** Prevents repeat notifications using both canonicalized URL hashes (stripping UTM/tracking params) and normalized alphanumeric text fingerprints.
 - **2-Stage Cost Optimization (`scripts/filter_local.py`, `scripts/scorer.py`):**
   - *Stage 1 (Free):* Drops full-time/HR vacancies, self-promo ads, aggregator paywalls, and out-of-niche posts before calling any LLM API.
@@ -28,6 +28,18 @@ flowchart LR
   - Browse non-repeating `Inbox`, `Replied`, `In Progress`, `Hot`, and `Done` buckets via reply & inline keyboards.
   - 1-click status updates, urgency toggle (`🔥 Hot` / `⏳ Normal` with negation-aware auto-detection), on-demand scrape trigger (`🔄`), and automatic direct `@username` contact button.
 - **Human-in-the-Loop Safety:** Strictly read-only collection — never auto-DMs clients or auto-submits bids.
+
+## What this demo shows
+
+A freelance listing travels through three steps: a local filter drops staff vacancies and irrelevant posts; optional LLM scoring ranks the remaining leads; the Telegram inbox lets you review and manually change their status. The bot alerts its owner about relevant listings; it does not publish bids or message prospective clients.
+
+If you're evaluating it for your own workflow, start with the local tests. Then try the no-LLM command below in a **fresh copy** with no credentials. It still fetches public listings and writes to local SQLite, but it does not send Telegram notifications or call a model.
+
+```bash
+python -m pip install -r requirements.txt pytest
+python -m pytest -q
+python scripts/main.py --once --dry-run --max-llm 0
+```
 
 ## Quick Start
 
@@ -39,7 +51,7 @@ pip install -r requirements.txt
 # Run unit tests
 pytest -v
 
-# Dry-run one pass (no Telegram messages)
+# Dry-run with optional scoring: no Telegram messages, but may use API quota and writes to SQLite
 python scripts/main.py --once --dry-run --max-llm 5
 
 # Run continuous collector + interactive Telegram CRM bot
