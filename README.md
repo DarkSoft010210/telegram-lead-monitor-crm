@@ -33,7 +33,15 @@ flowchart LR
 
 A freelance listing travels through three steps: a local filter drops staff vacancies and irrelevant posts; optional LLM scoring ranks the remaining leads; the Telegram inbox lets you review and manually change their status. The bot alerts its owner about relevant listings; it does not publish bids or message prospective clients.
 
-If you're evaluating it for your own workflow, start with the local tests. Then try the no-LLM command below in a **fresh copy** with no credentials. It still fetches public listings and writes to local SQLite, but it does not send Telegram notifications or call a model.
+Run the offline demo with Python 3.10+ and no dependencies or credentials:
+
+```bash
+python scripts/demo_crm_offline.py
+```
+
+Four synthetic listings go through the real local filter and both deduplication checks. One reaches Inbox, two duplicates are skipped, and a staff vacancy is filtered. The demo then moves the accepted lead to Replied. It uses a temporary SQLite database and a fixture score; it never fetches listings, calls an LLM, sends Telegram messages, or touches your CRM database.
+
+For a separate check of live listing collection, run the tests and then try the no-LLM command in a **fresh copy** with no credentials. That command still fetches public listings and writes to local SQLite, but does not send Telegram notifications or call a model.
 
 ```bash
 python -m pip install -r requirements.txt pytest
