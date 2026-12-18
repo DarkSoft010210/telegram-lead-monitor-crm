@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!config/
+!config/*.json
+!scripts/
+!scripts/**/*.py
+!scripts/*.py
+!docs/
+!docs/sample.json
+**/__pycache__/
+**/*.pyc

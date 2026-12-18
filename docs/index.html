@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Разбор — заявки студии света</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Разбор — одна очередь для заявок студии">
+  <meta property="og:description" content="Восемь обращений превратились в шесть карточек. Проверьте два повтора, измените статус и скачайте обновлённый CSV.">
+  <meta property="og:url" content="https://darksoft010210.github.io/telegram-lead-monitor-crm/">
+  <meta property="og:image" content="https://darksoft010210.github.io/telegram-lead-monitor-crm/share.jpg">
+  <meta property="og:image:alt" content="Входящие заявки студии и пометка важного обращения">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Разберите входящие заявки из трёх источников. Поменяйте приоритет, откройте историю и проверьте, как CRM обрабатывает дубли.">
+  <meta name="theme-color" content="#f8f6f1">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/GolosText.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="./mark.svg" alt="" width="43" height="40">Разбор</div>
+      <span class="byline">Студия света</span>
+      <button id="restart" type="button" disabled>Сбросить</button>
+      <a href="https://github.com/DarkSoft010210/telegram-lead-monitor-crm">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Заявки студии</h1>
+        <p>Одна очередь для сайта, почты и Telegram. Учебные данные, без отправки сообщений.</p>
+      </div>
+      <div class="actions">
+        <button id="support" type="button" disabled aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          Из поддержки
+        </button>
+        <button id="imports" type="button" disabled aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 10V4m0 6h6m-6 0a8.5 8.5 0 1 1 1 7"/></svg>
+          <span><span class="long">Разобрать </span>повторы</span>
+        </button>
+        <a id="save" download="requests.csv" aria-label="Скачать CSV"><span class="long">Скачать </span>CSV</a>
+      </div>
+    </div>
+    <p id="status" role="status">Загружаем заявки…</p>
+    <div id="desk" hidden>
+      <nav id="folders" aria-label="Разделы заявок"></nav>
+      <div class="panes">
+        <section class="list" aria-label="Очередь">
+          <label class="search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="filter" type="search" maxlength="80" placeholder="Поиск по тексту и источнику" autocomplete="off" aria-label="Поиск по заявкам в разделе">
+          </label>
+          <div id="queue"></div>
+          <p id="missing" hidden>В этом разделе нет подходящих заявок.</p>
+        </section>
+        <section id="panel" aria-labelledby="subject">
+          <button type="button" id="back">← К списку</button>
+          <div class="meta">
+            <span id="number"></span>
+            <span id="channel"></span>
+            <button type="button" id="flag" aria-pressed="false">
+              <svg width="17" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V2c4-3 7 3 12 0v9c-5 3-8-3-12 0"/></svg>
+              <span id="priority"></span>
+            </button>
+          </div>
+          <h2 id="subject" tabindex="-1"></h2>
+          <p id="message"></p>
+          <p id="origin" hidden></p>
+          <div class="decision">
+            <label for="stage">Статус заявки</label>
+            <div class="controls">
+              <select id="stage"></select>
+              <button type="button" id="change" disabled>Сохранить</button>
+            </div>
+          </div>
+          <div id="events">
+            <h3>История</h3>
+            <ol id="journal"></ol>
+          </div>
+        </section>
+        <div id="empty" hidden>
+          <img src="./mark.svg" width="70" height="66" alt="">
+          <p>Здесь появится выбранная заявка</p>
+        </div>
+      </div>
+      <div id="feedback" role="status"></div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Изменения хранятся до перезагрузки страницы.</span>
+    <span>В репозитории есть версия для Telegram и SQLite.</span>
+  </footer>
+  <dialog id="import-log" aria-labelledby="import-title">
+    <div class="modal-head">
+      <h2 id="import-title">Проверка повторов</h2>
+      <button id="close" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <p id="detail">В первой выгрузке восемь обращений. CRM сверила их по исходной ссылке и тексту сообщения.</p>
+    <div id="batch" role="status"></div>
+    <ol id="decisions"></ol>
+    <button id="repeat" type="button">Повторить импорт</button>
+  </dialog>
+  <dialog id="transfer" aria-labelledby="transfer-title">
+    <div class="modal-head">
+      <h2 id="transfer-title">Заявка из поддержки</h2>
+      <button id="leave" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <p class="explain">Выберите JSON из <a href="https://darksoft010210.github.io/ai-rag-telegram-assistant/?topic=problem" target="_blank" rel="noopener">справочной «Посылка»</a> или откройте пример. Подойдут только учебные карточки до 4 КБ. Файл останется в этой вкладке.</p>
+    <div class="pickers">
+      <button id="choose" type="button">Выбрать JSON</button>
+      <button id="sample" type="button">Открыть пример</button>
+      <input id="ticket" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="load-status" role="status"></p>
+    <div id="preview" hidden>
+      <div id="metadata"></div>
+      <p id="summary"></p>
+      <div id="existing" hidden>
+        <strong>Исходное описание</strong>
+        <p id="previous"></p>
+      </div>
+      <p id="result"></p>
+      <button id="accept" type="button"></button>
+    </div>
+  </dialog>
+  <noscript>Для просмотра примера включите JavaScript.</noscript>
+</body>
+</html>

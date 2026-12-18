@@ -1,0 +1,203 @@
+@font-face {
+  font-family: Golos;
+  src: url("fonts/GolosText.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 400 900;
+}
+:root {
+  --bg: #f8f6f1;
+  --ink: #282432;
+  --quiet: #67616c;
+  --rule: #dedad6;
+  --wine: #652743;
+  --active: #f4e9ed;
+  --honey: #fae7a3;
+  color: var(--ink);
+  background: var(--bg);
+  font: 16px/1.5 Golos, "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ol { margin: 0 }
+[hidden] { display: none !important }
+button, select, input, a { color: inherit; font: inherit; touch-action: manipulation }
+input, button, select { margin: 0; border: 0; background: none; padding: 0 }
+button, select { cursor: pointer }
+button:disabled { cursor: default }
+a { color: var(--wine); text-underline-offset: 4px }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #3b57a6; outline-offset: 3px }
+button:hover:not(:disabled), a:hover { color: #43142c }
+.wrap { width: min(1152px,91.5%); margin-inline: auto }
+.brand, .bar, .intro, .actions, #imports, .meta, #flag, .controls, footer, .modal-head, #decisions li, #folders button, .search { display: flex; align-items: center }
+header { border-bottom: 1px solid var(--rule) }
+.bar { gap: 25px; min-height: 73px; font-size: 15px }
+.brand { gap: 10px; font-size: 26px; font-weight: 650; letter-spacing: -.05em; color: var(--wine) }
+.byline { color: var(--quiet); font-size: 15px }
+.bar a, .bar button { text-decoration: none; padding-block: 10px }
+.bar a:hover, .bar button:hover { text-decoration: underline; text-underline-offset: 4px }
+.bar button { margin-left: auto }
+.intro { margin-block: 42px 31px; gap: 24px; justify-content: space-between }
+h1 { font-size: clamp(32px, 4vw, 49px); font-weight: 570; line-height: 1.1; letter-spacing: -.055em }
+.intro p { margin-top: 12px; color: var(--quiet); max-width: 555px; font-size: 16px; text-wrap: pretty }
+.actions { gap: 22px; white-space: nowrap; flex-shrink: 0; font-size: 15px }
+#imports, #support { display: flex; align-items: center; gap: 8px; border: 1px solid #c9c1c3; border-radius: 6px; padding: 11px 14px }
+#imports:not(:disabled):hover, #support:not(:disabled):hover { border-color: var(--wine) }
+#support { color: white; background: var(--wine); border-color: var(--wine) }
+#support:not(:disabled):hover { color: white; background: #482039 }
+#save { padding-block: 11px; font-weight: 500 }
+#folders { display: flex; align-items: center; flex-wrap: wrap; column-gap: 30px; border-bottom: 1px solid #c8c0c2 }
+#folders button { gap: 9px; font-size: 16px; min-height: 46px; color: var(--quiet); padding: 10px 0 15px; border-bottom: 3px solid transparent; margin-bottom: -1px }
+#folders button:last-child { margin-left: auto }
+#folders button span { font-size: 14px; color: var(--quiet); font-weight: 450 }
+#folders button[aria-pressed=true] { border-color: var(--wine); font-weight: 570; color: var(--wine) }
+#folders button[aria-pressed=true] span { color: inherit }
+.panes { display: grid; grid-template-columns: minmax(310px,37%) minmax(0,1fr); min-height: 517px; background: white; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 9px 9px; overflow: clip }
+.list { border-right: 1px solid var(--rule) }
+.search { position: relative; margin-inline: 22px; min-height: 69px }
+.search svg { color: var(--quiet); position: absolute; left: 12px; pointer-events: none }
+.search input { background: #f6f5f2; border-radius: 5px; width: 100%; font-size: 14px; padding: 11px 12px 11px 39px }
+.search input::placeholder { color: #696570 }
+#queue button { padding: 15px 23px 15px 20px; text-align: left; width: 100%; border-top: 1px solid var(--rule); border-left: 4px solid transparent; display: block }
+#queue button:last-child { border-bottom: 1px solid var(--rule) }
+#queue button:hover { background: #f8f6f4 }
+#queue button[aria-pressed=true] { background: var(--active); border-left-color: var(--wine) }
+#queue button:focus-visible { outline-offset: -4px }
+#queue button>span, #queue small { display: flex; align-items: center; color: var(--quiet); font-size: 13px; gap: 14px }
+#queue button>span span { font-family: Consolas, monospace; margin-left: auto }
+#queue strong { display: block; font-size: 16px; margin-block: 6px; line-height: 1.35; letter-spacing: -.018em; font-weight: 555; text-wrap: pretty; overflow-wrap: anywhere }
+#queue small span { font-size: 12px; color: #674915; padding: 1px 5px; background: #fbeaba; border-radius: 3px }
+#missing { padding: 18px 22px; color: var(--quiet); font-size: 15px }
+#empty { display: grid; place-content: center; justify-items: center; gap: 15px; color: var(--quiet); font-size: 15px }
+#panel { padding: 25px clamp(28px,4vw,56px) 36px }
+#back { display: none }
+.meta { gap: 14px; font-size: 14px; color: var(--quiet); min-height: 39px }
+#number { font-family: Consolas, monospace; color: var(--wine) }
+#channel { padding-left: 14px; border-left: 1px solid var(--rule) }
+#flag { gap: 7px; padding: 9px 12px; margin-left: auto; color: var(--quiet); border: 1px solid var(--rule); border-radius: 6px; min-height: 44px }
+#flag[aria-pressed=true] { background: var(--honey); color: #533612; border-color: transparent }
+#flag[aria-pressed=true] svg { fill: currentColor }
+#flag:hover { border-color: #aa843d }
+h2 { font-size: clamp(27px,2.4vw,34px); font-weight: 555; letter-spacing: -.045em; line-height: 1.18; text-wrap: balance }
+#subject { margin: 21px 0 14px; outline: none }
+#message { line-height: 1.65; color: #4a4550; max-width: 62ch; text-wrap: pretty }
+.decision { margin-top: 26px }
+.decision label, h3 { font-size: 15px; font-weight: 540 }
+.controls { gap: 10px; margin-top: 9px }
+select { padding: 10px 15px; border: 1px solid #bcb7bb; border-radius: 6px; background: white; flex: 1; min-width: 0 }
+#change, #repeat { padding: 12px 20px; color: white; background: var(--wine); font-size: 15px; border-radius: 6px; font-weight: 510 }
+#change:disabled { background: #eee9eb; color: #776a71 }
+#change:not(:disabled):hover, #repeat:hover { background: #45112d; color: white }
+#events { border-top: 1px solid var(--rule); padding-top: 19px; margin-top: 27px }
+ol { list-style: none; padding: 0 }
+#journal { margin-top: 12px; max-height: 255px; overflow: auto }
+#journal li { font-size: 14px; position: relative; color: var(--quiet); padding: 0 0 13px 22px }
+#journal li:before { content: ""; position: absolute; left: 2px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: #c2bac0 }
+#journal li:first-child:before { background: var(--wine) }
+#journal li:not(:last-child):after { content: ""; width: 1px; background: #ddd6db; position: absolute; left: 5px; top: 18px; bottom: -4px }
+#feedback { margin-top: 14px; font-size: 14px; color: var(--wine); min-height: 21px }
+footer { justify-content: space-between; gap: 20px; font-size: 13px; color: var(--quiet); padding-block: 19px 30px }
+dialog { width: min(620px,93%); max-height: 90dvh; border: 1px solid var(--rule); background: white; color: var(--ink); padding: 26px 30px; border-radius: 10px }
+dialog::backdrop { background: #25172c5e }
+.modal-head { gap: 14px; justify-content: space-between }
+#close, #leave { width: 44px; height: 44px; flex-shrink: 0; font-size: 27px; color: var(--quiet) }
+#close:hover, #leave:hover { background: var(--bg) }
+#subject, #message, #summary, #previous, #origin { overflow-wrap: anywhere }
+#origin { font-size: 14px; margin-top: 15px; color: var(--quiet) }
+.explain { margin: 15px 0 20px; font-size: 15px; line-height: 1.55; color: var(--quiet) }
+.pickers { display: flex; align-items: center; gap: 6px 19px; flex-wrap: wrap }
+.pickers button, #accept { min-height: 46px; border-radius: 6px; font-size: 15px; font-weight: 490 }
+#choose, #accept { color: white; background: var(--wine); padding: 10px 18px }
+#choose:hover:not(:disabled), #accept:hover:not(:disabled) { color: white; background: #43142c }
+#sample { text-decoration: underline; text-underline-offset: 4px; color: var(--wine) }
+#load-status:not(:empty) { margin-top: 16px; color: var(--wine); font-size: 15px }
+#preview { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 18px }
+#metadata, #result, #existing strong { color: var(--quiet); font-size: 14px }
+#summary, #previous { margin: 7px 0 16px; line-height: 1.55 }
+#existing { padding: 13px 15px; background: var(--bg); margin-bottom: 12px }
+#previous { margin-bottom: 0 }
+#accept { margin-top: 16px; width: 100% }
+#detail { font-size: 15px; color: var(--quiet); margin-block: 12px 18px }
+#batch { font-weight: 540; color: var(--wine); font-size: 15px }
+#decisions { margin-block: 15px 20px }
+#decisions li { border-top: 1px solid var(--rule); gap: 12px; font-size: 14px; padding-block: 10px; justify-content: space-between }
+#decisions strong { font-weight: 520 }
+#decisions small { display: block; font-size: 12px; color: var(--quiet); font-weight: 400 }
+#decisions span { text-align: right; white-space: nowrap; color: var(--wine) }
+#decisions [data-result=created] span { color: #216650 }
+@media(max-width: 930px) {
+  #folders { column-gap: 20px }
+  #folders button { font-size: 15px; gap: 7px }
+  .intro p { font-size: 15px }
+  #panel { padding: 22px 24px }
+  #queue button { padding-inline: 16px }
+  .actions { flex-direction: column; align-items: flex-start; gap: 7px }
+  .intro { margin-block: 29px 20px }
+  #channel { padding-left: 10px }
+  .meta { gap: 10px; font-size: 13px }
+  #flag { padding: 8px }
+}
+@media(max-width: 760px) {
+  .bar { gap: 17px; min-height: 64px }
+  .brand { font-size: 23px; gap: 7px }
+  .brand img { width: 37px; height: 34px }
+  .byline { display: none }
+  .intro { flex-direction: column; align-items: flex-start; gap: 15px; margin: 25px 0 12px }
+  .intro p { margin-top: 9px }
+  .actions { flex-direction: row; align-items: center; gap: 8px 14px; flex-wrap: wrap }
+  #folders { column-gap: 20px; margin-bottom: 15px; border-bottom: 0 }
+  #folders button { font-size: 14px; min-height: 43px; padding: 10px 0 7px; border-bottom-width: 2px }
+  #folders button:last-child { margin-left: 0 }
+  .panes { grid-template-columns: minmax(0,1fr); min-height: 230px; border: 1px solid var(--rule); border-radius: 7px }
+  .list { border: 0 }
+  .panes.reading .list, .panes:not(.reading) #panel, #empty { display: none }
+  #back { display: inline-block; font-size: 14px; color: var(--wine); min-height: 44px; margin-block: -10px 9px }
+  .search { margin-inline: 15px; min-height: 62px }
+  #queue button { padding: 14px 15px 14px 13px }
+  #queue button[aria-pressed=true] { background: white; border-left-color: transparent }
+  #queue button:last-child { border-bottom: 0 }
+  #panel { padding: 16px 18px 22px }
+  #subject { font-size: 26px; margin: 20px 0 12px }
+  #message { font-size: 15px }
+  .decision { margin-top: 22px }
+  #events { margin-top: 22px }
+  footer { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 9px }
+}
+@media(max-width: 500px) {
+  .bar { font-size: 14px; gap: 16px }
+  .actions { width: 100%; font-size: 14px; gap: 9px }
+  .actions .long { display: none }
+  #imports>span::first-letter { text-transform: uppercase }
+  #imports, #support { padding-inline: 10px; white-space: normal; gap: 6px }
+  #save { margin-left: auto; min-width: 43px; text-align: center }
+  .modal-head h2 { font-size: 22px; line-height: 1.18 }
+  .pickers button { font-size: 14px }
+  #choose { padding-inline: 13px }
+  #folders { column-gap: 16px }
+  #folders button { gap: 6px }
+  .controls { align-items: stretch }
+  select { padding-inline: 10px; font-size: 15px }
+  #change { padding-inline: 13px }
+  dialog { padding: 17px 19px }
+  #decisions li { align-items: start; flex-direction: column; gap: 5px }
+  #decisions span { font-size: 13px }
+  #repeat { width: 100% }
+}
+@media(max-width: 370px) {
+  .bar { font-size: 13px; gap: 12px }
+  .actions { font-size: 13px; gap: 7px }
+  .brand { font-size: 20px }
+  .intro p { font-size: 14px }
+  #imports, #support { padding-inline: 9px; gap: 4px }
+  #imports svg, #support svg { display: none }
+  .pickers { gap: 3px 11px }
+  .pickers button { font-size: 13px }
+  #choose { padding-inline: 10px }
+  #folders { column-gap: 15px }
+  #folders button { gap: 5px; font-size: 13px }
+  #panel { padding-inline: 13px }
+  .controls { flex-direction: column }
+  .meta { gap: 8px; font-size: 12px }
+  #flag { font-size: 12px; padding-inline: 6px }
+  #channel { padding-left: 7px }
+  #decisions strong { font-size: 14px }
+}

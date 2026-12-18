@@ -1,72 +1,95 @@
-# Telegram Lead Monitor & Interactive CRM Bot
+# Разбор — заявки в Telegram и SQLite
 
-![Tests](https://img.shields.io/badge/pytest-7_passed-2ea44f?style=flat-square&logo=pytest&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)
+**[Открыть очередь](https://darksoft010210.github.io/telegram-lead-monitor-crm/)** · [Перейти к важной заявке](https://darksoft010210.github.io/telegram-lead-monitor-crm/?request=4) · [Пример данных](docs/sample.json) · [English](#english)
 
-Production-tested Python pipeline that collects freelance project leads from 30+ live sources (public Telegram channels, RSS feeds, HTML/JSON exchanges), removes duplicates & spam locally, scores qualified leads via LLM with dynamic pricing benchmarks, and delivers an **interactive Telegram Bot CRM** for browsing and managing leads without auto-spamming clients.
+У студии света восемь обращений. Форму на сайте отправили дважды, а просьбу о переносе монтажа продублировали по почте. В работе должно остаться шесть отдельных карточек. При повторном импорте уже обработанные обращения должны сохранить свой статус.
 
-## Architecture
+[![Учебная очередь из трёх каналов, карточка с текстом и историей](docs/preview.png)](https://darksoft010210.github.io/telegram-lead-monitor-crm/)
 
-```mermaid
-flowchart LR
-    A["Telegram t.me/s/ + RSS + HTML/JSON"] --> B["Dual SHA-256 Dedup (SQLite WAL)"]
-    B --> C["Stage-1 Zero-Cost Regex Filter"]
-    C -->|"Dropped (HR / Spam / Paywalls)"| D[("Archived")]
-    C -->|"Project-Only Niche Match"| E["Stage-2 LLM Scorer (OpenRouter/Gemini/OpenAI + 429 Cooldown)"]
-    E -->|"Score >= 7 + Golden Budget Rule"| F["Telegram Bot CRM (Inline Buttons, Urgency, Statuses)"]
+## Что попробовать
+
+В первой карточке снимите флажок «Важная», выберите «В работе» и сохраните. В истории появятся две записи. Откройте «Разобрать повторы» и посмотрите, почему у двух сообщений не появилось собственных карточек. Нажмите «Показать повторный импорт». Новых обращений будет ноль. Скачайте CSV и проверьте статус первой заявки.
+
+Все тексты вымышлены. Исходная очередь и оба результата импорта получены запуском Python и SQLite. В браузере изменения живут в текущей вкладке до перезагрузки. Ссылка сохраняет номер выбранной карточки из исходного набора. Внешней отправки сообщений, сбора с сайтов и вызовов языковых моделей в этом примере нет.
+
+## Из справочной к оператору
+
+В [справочной «Посылка»](https://darksoft010210.github.io/ai-rag-telegram-assistant/?topic=problem) откройте «Для очереди · JSON». Подготовьте учебное описание проблемы и скачайте файл. В [очереди](https://darksoft010210.github.io/telegram-lead-monitor-crm/) нажмите «Из поддержки», выберите JSON и проверьте содержимое до добавления. Там же можно открыть [готовый пример](docs/parcel-ticket.json) без скачивания.
+
+Переведите новое обращение в работу и снова откройте тот же файл. Программа найдёт прежнюю карточку, статус и историю. Если изменить описание под тем же номером, программа покажет расхождение и сохранит исходный текст. Два разных номера с одинаковым описанием считаются отдельными обращениями.
+
+Формат `parcel.ticket.v1` содержит случайный идентификатор, язык, причину передачи, редакцию справочника и описание длиной от 8 до 240 символов. Лимит файла — 4 096 байт. В очереди можно добавить до 30 карточек за одну сессию. В CSV попадает заголовок из описания. Данные загруженных карточек в адресную строку не записываются. Используйте вымышленные примеры без контактов.
+
+Для [проверки импорта на Python](scripts/parcel_demo.py) запустите команду ниже. Утилита создаст отдельную временную базу, добавит карточку, изменит её статус и повторит импорт. Ожидается одна запись в работе с версией 1. Данные очищаются при выходе. Подключать рабочую базу не нужно.
+
+```bash
+python scripts/parcel_demo.py docs/parcel-ticket.json docs/parcel-ticket.json
 ```
 
-## Key Engineering Highlights
-- **Multi-Source Collectors (`scripts/collectors/`):** Scrapes public `t.me/s/` web previews with randomized polite jitter, RSS feeds, embedded JSON exchanges, and verifies live SPA pages to filter out deleted 404 listings automatically.
-- **Dual SHA-256 Deduplication (`scripts/storage.py`):** Prevents repeat notifications using both canonicalized URL hashes (stripping UTM/tracking params) and normalized alphanumeric text fingerprints.
-- **2-Stage Cost Optimization (`scripts/filter_local.py`, `scripts/scorer.py`):**
-  - *Stage 1 (Free):* Drops full-time/HR vacancies, self-promo ads, aggregator paywalls, and out-of-niche posts before calling any LLM API.
-  - *Stage 2 (LLM + Cooldown):* Scores 1–10 with structured JSON output, automatic 5-minute model cooldown on HTTP 429, and programmatic **Golden Client-Budget Rule** enforcement.
-- **Interactive Telegram Bot CRM (`scripts/bot_ui.py`, `scripts/notifier.py`):**
-  - Browse non-repeating `Inbox`, `Replied`, `In Progress`, `Hot`, and `Done` buckets via reply & inline keyboards.
-  - 1-click status updates, urgency toggle (`🔥 Hot` / `⏳ Normal` with negation-aware auto-detection), on-demand scrape trigger (`🔄`), and automatic direct `@username` contact button.
-- **Human-in-the-Loop Safety:** Strictly read-only collection — never auto-DMs clients or auto-submits bids.
+## Повторить без ключей
 
-## What this demo shows
+Из корня проекта в Python 3.11+ выполните команды ниже. Код использует стандартную библиотеку, временную базу и фиксированный набор обращений. Категории и оценки заданы вручную. Вторая команда дополнительно сохранит результат в новый JSON.
 
-A freelance listing travels through three steps: a local filter drops staff vacancies and irrelevant posts; optional LLM scoring ranks the remaining leads; the Telegram inbox lets you review and manually change their status. The bot alerts its owner about relevant listings; it does not publish bids or message prospective clients.
+```bash
+python scripts/review_demo.py
+python scripts/review_demo.py --out my-inbox.json
+```
 
-Run the offline demo with Python 3.10+ and no dependencies or credentials:
+| После первого импорта | Количество |
+|---|---:|
+| Сообщений в файле | 8 |
+| Совпадений по ссылке | 1 |
+| Совпадений по нормализованному тексту | 1 |
+| Уникальных карточек | 6 |
+| Из них новых / в работе / завершённых | 4 / 1 / 1 |
+| Важных среди активных | 2 |
+
+Чтобы проверить тот же сценарий в контейнере, сначала соберите образ.
+
+```bash
+docker build -t review-demo .
+docker run --rm --network none review-demo
+```
+
+## Как устроен учёт
+
+- [LeadStorage](scripts/storage.py) сравнивает два ключа. Из ссылки исключаются метки переходов, из текста — пробелы, знаки препинания и регистр. Совпадения хотя бы одного ключа достаточно, чтобы пропустить запись. Такая проверка подходит для повторной доставки одинаковых обращений. Для одинаковых форм от разных людей нужен отдельный стабильный идентификатор.
+- Изменение статуса или приоритета и запись в историю попадают в одну транзакцию. Если две кнопки относятся к одной версии, успешно выполнится первое изменение. Вторая карточка потребует обновления. При переносе старой базы к ней добавятся таблица истории и номер версии. Прошлые события задним числом не создаются.
+- [Обработчик Telegram](scripts/bot_ui.py) принимает команды в личном чате владельца. Под карточкой можно изменить статус, отложить заявку, вернуть её в новые или посмотреть десять последних изменений. Кнопки из старой версии без номера правки отклоняются. Откройте меню заново через `/menu`.
+- Смена статуса отражает решение менеджера. Она не рассылает отклики, формы и сообщения заказчикам.
+
+## Как проверить фильтр на четырёх объявлениях
+
+Отдельный [пример с объявлениями](scripts/demo_crm_offline.py) использует тот же фильтр и хранилище, что и сборщик. Для запуска достаточно стандартной библиотеки Python.
 
 ```bash
 python scripts/demo_crm_offline.py
 ```
 
-Four synthetic listings go through the real local filter and both deduplication checks. One reaches Inbox, two duplicates are skipped, and a staff vacancy is filtered. The demo then moves the accepted lead to Replied. It uses a temporary SQLite database and a fixture score; it never fetches listings, calls an LLM, sends Telegram messages, or touches your CRM database.
+Фильтр исключает вакансию. Хранилище распознаёт повтор по ссылке с меткой перехода и ещё один по тексту. Остаётся одна карточка. Программа переносит её из входящих в раздел «Ответил» только во временной базе. Оценка задана в примере. Сообщения заказчику и в Telegram не отправляются.
 
-For a separate check of live listing collection, run the tests and then try the no-LLM command in a **fresh copy** with no credentials. That command still fetches public listings and writes to local SQLite, but does not send Telegram notifications or call a model.
+## Подключение источников
+
+Сетевой режим вынесен в [scripts/main.py](scripts/main.py). В нём есть сборщики, предварительная фильтрация, необязательная оценка языковой моделью и Telegram-уведомления владельцу. Это отдельный режим с внешними запросами. Разрешения источников, формат страниц, применимость оценок и доступность API нужно проверять для конкретного проекта.
+
+Настройки источников и ориентиров перенесены из `docs/` в `config/`. Если Вы обновляете свою копию, сохраните изменённые JSON и сопоставьте их с новыми путями. Укажите только разрешённые источники и личный чат владельца. Конфигурация Compose по-прежнему запускает сетевой режим. Для примера без сети используйте команды из раздела выше. Ключи и рабочую базу в репозиторий не добавляйте.
+
+## Тесты
 
 ```bash
 python -m pip install -r requirements.txt pytest
 python -m pytest -q
-python scripts/main.py --once --dry-run --max-llm 0
+node --test tests/inbox.test.mjs tests/ticket.test.mjs
 ```
 
-## Quick Start
+Для JavaScript нужен Node.js 20+. Проверки охватывают конкурирующие изменения, откат при ошибке истории, перенос старой схемы, обработчики Telegram с локальной заменой транспорта, счётчики разделов и CSV. [Тест воспроизводимости](tests/test_review.py) сравнивает исходный [inbox.json](docs/inbox.json) с новой временной базой.
 
-```bash
-cp .env.example .env
-# Fill TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, and OPENROUTER_API_KEY (or GEMINI/OPENAI)
-pip install -r requirements.txt
+## English
 
-# Run unit tests
-pytest -v
+[Try the studio inbox](https://darksoft010210.github.io/telegram-lead-monitor-crm/). Eight fictional messages from three channels produce six distinct cards. A second import adds none. Move a request, change its priority and download a CSV of the updated queue.
 
-# Dry-run with optional scoring: no Telegram messages, but may use API quota and writes to SQLite
-python scripts/main.py --once --dry-run --max-llm 5
+Run `python scripts/review_demo.py` for the offline SQLite exercise. The Telegram adapter includes revision-aware actions and per-card history in a private owner chat. The browser uses a saved sample and resets on reload. External collectors, model calls and notifications are separate from the demo.
 
-# Run continuous collector + interactive Telegram CRM bot
-python scripts/main.py
-```
+Run `python scripts/demo_crm_offline.py` to check the listing filter without credentials or third-party packages. Four synthetic listings yield one accepted request, two duplicates and one excluded staff vacancy. The demo moves the accepted request from Inbox to Replied in a temporary database. It never contacts a client or reads your CRM database. Only the separate collection mode fetches live listings.
 
-### Docker Deployment
-```bash
-docker compose up -d --build
-```
+Download a reviewed JSON ticket from [the support desk](https://darksoft010210.github.io/ai-rag-telegram-assistant/?lang=en&topic=problem). The “Из поддержки” button previews it before import. An identical ID and payload will reopen the existing card. Conflicting edits never replace the original. The separate `python scripts/parcel_demo.py` exercise runs against a disposable SQLite database.

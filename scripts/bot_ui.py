@@ -19,7 +19,7 @@ from notifier import (
     get_telegram_updates,
     send_telegram_html,
 )
-from storage import LeadStorage
+from storage import LeadStorage, RevisionConflict
 
 logger = logging.getLogger("bot_ui")
 
@@ -29,6 +29,7 @@ _MENU_TEXT_TO_VIEW: dict[str, str] = {
     "📩 Откликнулся": "replied",
     "🛠 В работе": "in_progress",
     "✅ Завершённые": "done",
+    "⏭ Отложенные": "skipped",
 }
 
 _SCRAPE_LOCK = threading.Lock()
@@ -99,7 +100,7 @@ def format_stats_message(storage: LeadStorage, min_score: int) -> str:
             f"📩 Откликнулся: <b>{c['replied']}</b> (из них 🔥 горит: <b>{replied_hot}</b>, ⏳ подождёт: <b>{c['replied'] - replied_hot}</b>)",
             f"🛠 В работе: <b>{c['in_progress']}</b> (из них 🔥 горит: <b>{work_hot}</b>, ⏳ подождёт: <b>{c['in_progress'] - work_hot}</b>)",
             f"✅ Завершённые: <b>{c['done']}</b>",
-            f"⏭ Пропущенные (скрыты навсегда): <b>{c['skipped']}</b>",
+            f"⏭ Отложенные — <b>{c['skipped']}</b>",
             "",
             "Нажимайте кнопки меню внизу, чтобы листать списки, а кнопки под карточкой — чтобы менять статус и срочность.",
         ]
@@ -122,7 +123,7 @@ def _render_view_message(
     view_title = VIEW_LABELS.get(view, "Заявки")
     if not leads:
         empty_hint = (
-            "Запустите новый прогон парсера или дождитесь цикла — все прошлые уже разобраны."
+            "Все заявки разобраны. Дождитесь следующего обновления или верните заявку из отложенных."
             if view == "inbox"
             else "Здесь пока пусто."
         )
@@ -140,8 +141,8 @@ def handle_update(settings: Settings, storage: LeadStorage, update: dict[str, An
     if "message" in update:
         msg = update["message"]
         chat_id = str((msg.get("chat") or {}).get("id", ""))
-        if chat_id != allowed_chat:
-            logger.warning("Ignored unauthorized Telegram message from chat_id=%s", chat_id)
+        if not allowed_chat or chat_id != allowed_chat or (msg.get("chat") or {}).get("type") != "private":
+            logger.warning("Ignored Telegram message outside the owner's private chat")
             return
 
         text = str(msg.get("text") or "").strip()
@@ -175,10 +176,13 @@ def handle_update(settings: Settings, storage: LeadStorage, update: dict[str, An
         cq_id = str(cq.get("id") or "")
         msg = cq.get("message") or {}
         chat_id = str((msg.get("chat") or {}).get("id", ""))
-        message_id = int(msg.get("message_id") or 0)
-        if chat_id != allowed_chat:
-            logger.warning("Ignored unauthorized Telegram callback from chat_id=%s", chat_id)
+        if (not allowed_chat or chat_id != allowed_chat or (msg.get("chat") or {}).get("type") != "private"
+                or str((cq.get("from") or {}).get("id", "")) != allowed_chat):
+            logger.warning("Ignored Telegram callback outside the owner's private chat")
             return
+        if not isinstance(msg.get("message_id"), int) or msg["message_id"] <= 0:
+            return
+        message_id = msg["message_id"]
 
         data = str(cq.get("data") or "")
         if data == "noop":
@@ -200,23 +204,56 @@ def handle_update(settings: Settings, storage: LeadStorage, update: dict[str, An
             answer_callback_query(settings, cq_id)
             return
 
-        if cmd == "act" and len(parts) == 4:
-            new_status = parts[1]
+        if cmd == "history" and len(parts) == 2:
             try:
-                lead_id = int(parts[2])
+                lead_id = int(parts[1])
             except ValueError:
                 answer_callback_query(settings, cq_id, "Некорректный ID заявки")
                 return
-            view = parts[3]
+            row = storage.get_lead_by_id(lead_id) if 0 < lead_id < 2**63 else None
+            if not row:
+                answer_callback_query(settings, cq_id, "Заявка не найдена")
+                return
+            lines = [f"<b>История заявки №{lead_id}</b> · UTC"]
+            for entry in storage.history(lead_id, 10):
+                labels = STATUS_LABELS if entry["field"] == "user_status" else URGENCY_LABELS
+                before = labels.get(entry["previous"], "—")
+                after = labels.get(entry["current"], "—")
+                stamp = entry["changed_at"][:16].replace("T", " ")
+                lines.append(f"{stamp}  {before} → {after}")
+            if len(lines) == 1:
+                lines.append("Изменений пока нет.")
+            answer_callback_query(settings, cq_id)
+            send_telegram_html(settings, "\n".join(lines))
+            return
 
-            ok = storage.set_user_status(lead_id, new_status)
+        if cmd in {"urg", "act"}:
+            if len(parts) != 5:
+                answer_callback_query(settings, cq_id, "Откройте свежую карточку через меню")
+                return
+            view = parts[3]
+            try:
+                lead_id = int(parts[2])
+                revision = int(parts[4])
+                if not 0 < lead_id < 2**63 or view not in {*VIEW_LABELS, "skipped", "alert"}:
+                    raise ValueError
+                change = storage.set_user_status if cmd == "act" else storage.set_urgency
+                ok = change(lead_id, parts[1], expected=revision)
+            except RevisionConflict:
+                answer_callback_query(settings, cq_id, "Заявка уже изменилась. Откройте её заново.")
+                return
+            except ValueError:
+                answer_callback_query(settings, cq_id, "Некорректное действие")
+                return
             if not ok:
                 answer_callback_query(settings, cq_id, "Заявка не найдена")
                 return
 
+        if cmd == "act":
+            new_status = parts[1]
             label = STATUS_LABELS.get(new_status, new_status)
             toast = (
-                "⏭ Пропущено — больше не покажу в новых"
+                "Заявка перенесена в отложенные"
                 if new_status == "skipped"
                 else f"Статус: {label}"
             )
@@ -236,20 +273,8 @@ def handle_update(settings: Settings, storage: LeadStorage, update: dict[str, An
                 edit_telegram_html(settings, message_id, html_text, reply_markup=markup)
             return
 
-        if cmd == "urg" and len(parts) == 4:
+        if cmd == "urg":
             new_urgency = parts[1]
-            try:
-                lead_id = int(parts[2])
-            except ValueError:
-                answer_callback_query(settings, cq_id, "Некорректный ID заявки")
-                return
-            view = parts[3]
-
-            ok = storage.set_urgency(lead_id, new_urgency)
-            if not ok:
-                answer_callback_query(settings, cq_id, "Заявка не найдена")
-                return
-
             label = URGENCY_LABELS.get(new_urgency, new_urgency)
             answer_callback_query(settings, cq_id, f"Срочность: {label}")
 

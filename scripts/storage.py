@@ -89,8 +89,12 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+class RevisionConflict(ValueError):
+    """A newer operator decision exists for this lead."""
+
+
 class LeadStorage:
-    """Thread-safe SQLite repository for deduplicating and tracking leads."""
+    """SQLite repository for one worker. Use one connection per thread."""
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -153,6 +157,19 @@ class LeadStorage:
                 )
             if "updated_at" not in existing_cols:
                 self._conn.execute("ALTER TABLE leads ADD COLUMN updated_at TEXT")
+            if "revision" not in existing_cols:
+                self._conn.execute("ALTER TABLE leads ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
+            self._conn.execute(
+                """CREATE TABLE IF NOT EXISTS lead_history (
+                    lead_id INTEGER NOT NULL REFERENCES leads(id),
+                    revision INTEGER NOT NULL,
+                    field TEXT NOT NULL,
+                    previous TEXT NOT NULL,
+                    current TEXT NOT NULL,
+                    changed_at TEXT NOT NULL,
+                    PRIMARY KEY (lead_id, revision)
+                )"""
+            )
 
             self._conn.execute(
                 """
@@ -239,7 +256,10 @@ class LeadStorage:
                     reason = ?,
                     pitch_draft = ?,
                     llm_model = ?,
-                    urgency = CASE WHEN urgency = 'hot' THEN 'hot' ELSE ? END,
+                    urgency = CASE
+                        WHEN urgency = 'hot' OR EXISTS (
+                            SELECT 1 FROM lead_history WHERE lead_id = leads.id AND field = 'urgency'
+                        ) THEN urgency ELSE ? END,
                     scored_at = ?,
                     updated_at = ?
                 WHERE id = ?
@@ -345,29 +365,45 @@ class LeadStorage:
         row = self._conn.execute("SELECT * FROM leads WHERE id = ?", (lead_id,)).fetchone()
         return dict(row) if row is not None else None
 
-    def set_user_status(self, lead_id: int, user_status: str) -> bool:
-        """Update CRM workflow status (inbox/replied/in_progress/done/skipped)."""
-        if user_status not in VALID_USER_STATUSES:
-            raise ValueError(f"Invalid user_status: {user_status}")
-        now = _utc_now_iso()
-        with self._conn:
-            cur = self._conn.execute(
-                "UPDATE leads SET user_status = ?, updated_at = ? WHERE id = ?",
-                (user_status, now, lead_id),
-            )
-            return cur.rowcount > 0
+    def set_user_status(self, lead_id: int, user_status: str, *, expected: int | None = None) -> bool:
+        return self._review(lead_id, "user_status", user_status, expected)
 
-    def set_urgency(self, lead_id: int, urgency: str) -> bool:
-        """Update lead urgency ('hot' = горит, 'normal' = подождёт)."""
-        if urgency not in VALID_URGENCIES:
-            raise ValueError(f"Invalid urgency: {urgency}")
-        now = _utc_now_iso()
+    def set_urgency(self, lead_id: int, urgency: str, *, expected: int | None = None) -> bool:
+        return self._review(lead_id, "urgency", urgency, expected)
+
+    def _review(self, lead_id: int, field: str, value: str, expected: int | None) -> bool:
+        choices = {"user_status": VALID_USER_STATUSES, "urgency": VALID_URGENCIES}
+        if field not in choices or value not in choices[field]:
+            raise ValueError("Invalid review action")
+        if expected is not None and (type(expected) is not int or expected < 0):
+            raise ValueError("Invalid revision")
         with self._conn:
-            cur = self._conn.execute(
-                "UPDATE leads SET urgency = ?, updated_at = ? WHERE id = ?",
-                (urgency, now, lead_id),
+            self._conn.execute("BEGIN IMMEDIATE")
+            row = self.get_lead_by_id(lead_id)
+            if row is None:
+                return False
+            if expected is not None and row["revision"] != expected:
+                raise RevisionConflict("Reopen the updated lead")
+            if row[field] == value:
+                return True
+            when = _utc_now_iso()
+            revision = row["revision"] + 1
+            self._conn.execute(
+                f"UPDATE leads SET {field} = ?, updated_at = ?, revision = ? WHERE id = ?",
+                (value, when, revision, lead_id),
             )
-            return cur.rowcount > 0
+            self._conn.execute(
+                "INSERT INTO lead_history (lead_id,revision,field,previous,current,changed_at) VALUES (?,?,?,?,?,?)",
+                (lead_id, revision, field, row[field], value, when),
+            )
+        return True
+
+    def history(self, lead_id: int, limit: int = 20) -> list[dict]:
+        if not 1 <= limit <= 100:
+            raise ValueError("History limit must be between 1 and 100")
+        return [dict(row) for row in self._conn.execute(
+            "SELECT * FROM lead_history WHERE lead_id = ? ORDER BY revision DESC LIMIT ?", (lead_id, limit)
+        )]
 
     def list_leads_by_view(self, view: str, min_score: int = 7) -> list[dict]:
         """Return leads for a CRM view, with hot leads prioritized first."""

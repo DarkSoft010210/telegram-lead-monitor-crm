@@ -12,7 +12,7 @@ from typing import Any
 from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DOCS_DIR = ROOT_DIR / "docs"
+CONFIG_DIR = ROOT_DIR / "config"
 DATA_DIR = ROOT_DIR / "data"
 
 SUPPORTED_LLM_PROVIDERS = ("openrouter", "gemini", "openai")
@@ -20,7 +20,7 @@ SUPPORTED_LLM_PROVIDERS = ("openrouter", "gemini", "openai")
 
 @dataclass(slots=True)
 class Settings:
-    """Runtime settings loaded from .env and docs/*.json."""
+    """Runtime settings loaded from .env and config/*.json."""
 
     root_dir: Path
     data_dir: Path
@@ -97,8 +97,8 @@ def load_settings() -> Settings:
     """Load environment variables (without exposing secrets) and JSON configs."""
     load_dotenv(ROOT_DIR / ".env", override=False)
 
-    sources_config = _load_json(DOCS_DIR / "sources_config.json")
-    pricing_benchmarks = _load_json(DOCS_DIR / "pricing_benchmarks.json")
+    sources_config = _load_json(CONFIG_DIR / "sources_config.json")
+    pricing_benchmarks = _load_json(CONFIG_DIR / "pricing_benchmarks.json")
 
     provider = os.getenv("LLM_PROVIDER", "openrouter").strip().lower()
     if provider not in SUPPORTED_LLM_PROVIDERS:

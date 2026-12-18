@@ -6,7 +6,8 @@ ENV PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY docs/ docs/
+COPY config/ config/
+COPY docs/sample.json docs/sample.json
 COPY scripts/ scripts/
 
-CMD ["python", "scripts/main.py"]
+CMD ["python", "scripts/review_demo.py"]

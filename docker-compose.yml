@@ -1,6 +1,7 @@
 services:
   lead-monitor:
     build: .
+    command: ["python", "scripts/main.py"]
     restart: unless-stopped
     env_file: .env
     volumes:

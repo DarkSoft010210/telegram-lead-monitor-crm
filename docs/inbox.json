@@ -1,0 +1,182 @@
+{
+  "cards": [
+    {
+      "id": 1,
+      "title": "Светильники для нового салона",
+      "text": "Нужна подборка подвесных светильников над четырьмя рабочими местами. Сегодня нужно согласовать длину кабелей и проверить наличие тёплого света.",
+      "category": "Подбор товара",
+      "source_name": "Форма на сайте",
+      "score": 9,
+      "user_status": "inbox",
+      "urgency": "hot",
+      "revision": 0,
+      "history": []
+    },
+    {
+      "id": 5,
+      "title": "Подвесы над обеденным столом",
+      "text": "На стол длиной два метра хотим поставить три подвеса с медным патроном. Нужен чертёж с расстояниями между точками крепления.",
+      "category": "Подбор товара",
+      "source_name": "Почта",
+      "score": 9,
+      "user_status": "inbox",
+      "urgency": "normal",
+      "revision": 0,
+      "history": []
+    },
+    {
+      "id": 3,
+      "title": "Диммер для настенного бра",
+      "text": "В проекте два бра с отдельными выключателями. Подскажите, какой диммер подойдёт к каждой модели и поместится ли он в монтажную коробку.",
+      "category": "Совместимость",
+      "source_name": "Почта",
+      "score": 8,
+      "user_status": "inbox",
+      "urgency": "normal",
+      "revision": 0,
+      "history": []
+    },
+    {
+      "id": 2,
+      "title": "Перенос монтажа в студии",
+      "text": "Отделка стен займёт ещё неделю. Можно перенести выезд монтажника и оставить заказ на хранении? Не срочно, даты уточним в четверг.",
+      "category": "Монтаж",
+      "source_name": "Telegram",
+      "score": 8,
+      "user_status": "inbox",
+      "urgency": "normal",
+      "revision": 0,
+      "history": []
+    },
+    {
+      "id": 4,
+      "title": "Замена плафона в кофейне",
+      "text": "Треснул один матовый плафон. Витрину открываем завтра, поэтому срочно нужна замена. Можем забрать со склада самостоятельно.",
+      "category": "Запчасти",
+      "source_name": "Форма на сайте",
+      "score": 8,
+      "user_status": "in_progress",
+      "urgency": "hot",
+      "revision": 1,
+      "history": [
+        {
+          "field": "user_status",
+          "previous": "inbox",
+          "current": "in_progress",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Оттенки металлических оснований",
+      "text": "Попросили сравнить два оттенка белого. Образцы получили, по цвету подошёл более тёплый вариант.",
+      "category": "Образцы",
+      "source_name": "Telegram",
+      "score": 7,
+      "user_status": "done",
+      "urgency": "normal",
+      "revision": 1,
+      "history": [
+        {
+          "field": "user_status",
+          "previous": "inbox",
+          "current": "done",
+          "revision": 1
+        }
+      ]
+    }
+  ],
+  "initial": [
+    {
+      "source": "Форма на сайте",
+      "title": "Светильники для нового салона",
+      "result": "created"
+    },
+    {
+      "source": "Telegram",
+      "title": "Перенос монтажа в студии",
+      "result": "created"
+    },
+    {
+      "source": "Почта",
+      "title": "Диммер для настенного бра",
+      "result": "created"
+    },
+    {
+      "source": "Форма на сайте",
+      "title": "Замена плафона в кофейне",
+      "result": "created"
+    },
+    {
+      "source": "Почта",
+      "title": "Подвесы над обеденным столом",
+      "result": "created"
+    },
+    {
+      "source": "Telegram",
+      "title": "Оттенки металлических оснований",
+      "result": "created"
+    },
+    {
+      "source": "Почта",
+      "title": "Перенос монтажа в студии",
+      "result": "same_text"
+    },
+    {
+      "source": "Форма на сайте",
+      "title": "Светильники для нового салона",
+      "result": "same_url"
+    }
+  ],
+  "replay": [
+    {
+      "source": "Форма на сайте",
+      "title": "Светильники для нового салона",
+      "result": "same_url"
+    },
+    {
+      "source": "Telegram",
+      "title": "Перенос монтажа в студии",
+      "result": "same_url"
+    },
+    {
+      "source": "Почта",
+      "title": "Диммер для настенного бра",
+      "result": "same_url"
+    },
+    {
+      "source": "Форма на сайте",
+      "title": "Замена плафона в кофейне",
+      "result": "same_url"
+    },
+    {
+      "source": "Почта",
+      "title": "Подвесы над обеденным столом",
+      "result": "same_url"
+    },
+    {
+      "source": "Telegram",
+      "title": "Оттенки металлических оснований",
+      "result": "same_url"
+    },
+    {
+      "source": "Почта",
+      "title": "Перенос монтажа в студии",
+      "result": "same_text"
+    },
+    {
+      "source": "Форма на сайте",
+      "title": "Светильники для нового салона",
+      "result": "same_url"
+    }
+  ],
+  "counts": {
+    "inbox": 4,
+    "replied": 0,
+    "in_progress": 1,
+    "hot": 2,
+    "done": 1,
+    "skipped": 0
+  }
+}

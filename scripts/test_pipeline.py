@@ -25,7 +25,7 @@ from storage import LeadStorage, detect_urgency
 
 
 def _load_pricing() -> dict:
-    with (ROOT / "docs" / "pricing_benchmarks.json").open("r", encoding="utf-8") as fh:
+    with (ROOT / "config" / "pricing_benchmarks.json").open("r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -221,7 +221,7 @@ def test_crm_statuses_urgency_and_non_repeating_inbox(tmp_path: Path) -> None:
         assert "🛠 В работе" in html_text
         assert "⏳ Подождёт" in html_text
         flat_cb = [btn.get("callback_data", "") for r in kb["inline_keyboard"] for btn in r]
-        assert f"urg:hot:{id2}:in_progress" in flat_cb
+        assert f"urg:hot:{id2}:in_progress:{row['revision']}" in flat_cb
         assert "nav:in_progress:1" in flat_cb
         assert "keyboard" in build_main_reply_keyboard()
         assert "inline_keyboard" in build_lead_inline_keyboard(id2, "https://t.me/ch/102")

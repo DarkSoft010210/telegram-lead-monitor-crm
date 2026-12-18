@@ -90,6 +90,7 @@ VIEW_LABELS: dict[str, str] = {
     "in_progress": "🛠 В работе",
     "hot": "🔥 Горящие",
     "done": "✅ Завершённые",
+    "skipped": "⏭ Отложенные",
 }
 
 
@@ -106,7 +107,8 @@ def build_main_reply_keyboard() -> dict[str, Any]:
         "keyboard": [
             [{"text": "📥 Новые заявки"}, {"text": "🔄 Спарсить сейчас"}],
             [{"text": "📩 Откликнулся"}, {"text": "🛠 В работе"}],
-            [{"text": "🔥 Горящие"}, {"text": "✅ Завершённые"}, {"text": "📊 Статистика"}],
+            [{"text": "🔥 Горящие"}, {"text": "✅ Завершённые"}],
+            [{"text": "⏭ Отложенные"}, {"text": "📊 Статистика"}],
         ],
         "resize_keyboard": True,
         "is_persistent": True,
@@ -123,6 +125,7 @@ def build_lead_inline_keyboard(
     index: int = 0,
     total: int = 1,
     contact_url: str = "",
+    revision: int = 0,
 ) -> dict[str, Any]:
     """Build inline CRM action, urgency, pagination, and direct contact buttons for a lead card."""
     rows: list[list[dict[str, str]]] = []
@@ -134,7 +137,7 @@ def build_lead_inline_keyboard(
     if user_status != "in_progress":
         action_row.append({"text": "🛠 В работе", "callback_data": f"act:in_progress:{lead_id}:{view}"})
     if user_status != "skipped":
-        action_row.append({"text": "⏭ Пропустить", "callback_data": f"act:skipped:{lead_id}:{view}"})
+        action_row.append({"text": "⏭ Отложить", "callback_data": f"act:skipped:{lead_id}:{view}"})
     if action_row:
         rows.append(action_row)
 
@@ -147,7 +150,7 @@ def build_lead_inline_keyboard(
 
     if user_status != "done":
         urg_row.append({"text": "✅ Готово", "callback_data": f"act:done:{lead_id}:{view}"})
-    else:
+    if user_status != "inbox":
         urg_row.append({"text": "📥 В новые", "callback_data": f"act:inbox:{lead_id}:{view}"})
     rows.append(urg_row)
 
@@ -174,6 +177,15 @@ def build_lead_inline_keyboard(
     if link_row:
         rows.append(link_row)
 
+    for row in rows:
+        for item in row:
+            data = item.get("callback_data", "")
+            if data.startswith(("act:", "urg:")):
+                token = f"{data}:{revision}"
+                if len(token.encode("utf-8")) > 64:
+                    raise ValueError("Callback exceeds Telegram's 64-byte limit")
+                item["callback_data"] = token
+    rows.append([{"text": "История изменений", "callback_data": f"history:{lead_id}"}])
     return {"inline_keyboard": rows}
 
 
@@ -317,6 +329,7 @@ def format_lead_row(
         index=index,
         total=total,
         contact_url=contact[1] if contact else "",
+        revision=int(row.get("revision") or 0),
     )
     return text, markup
 
